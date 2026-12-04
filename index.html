@@ -2,32 +2,125 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>탑 로드 · 준비 중 · BMR APPS</title>
-<meta name="description" content="탑 로드 — 준비 중인 페이지입니다 (BMR APPS)">
-<meta name="theme-color" content="#0abbee">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>탑 로드 · BMR APPS</title>
+<meta name="description" content="탑 로드 — 게이트를 통과해 파란 군단을 불리고 붉은 군단을 막아라. BMR APPS 3D 디펜스 게임.">
+<meta name="theme-color" content="#e6c9a3">
 <meta name="robots" content="noindex">
 <link rel="icon" href="https://wjvqavianqceeyyxonfg.supabase.co/functions/v1/hub-favicon?slug=top-road">
 </head>
 <body>
-<!-- 준비 중 안내 페이지입니다. 앱을 만들면 이 파일(index.html)을 내 앱 화면으로 바꾸세요.
-     개발에 필요한 정보는 BMR APPS 허브의 '내 서비스 정보 → 개발 정보'와 저장소 README.md 에 있습니다. -->
-<header class="top">
-  <a class="mark" href="https://bmrgoodway.github.io/" aria-label="BMR APPS 메인 화면"><span>BMR</span><span>APPS</span></a>
-</header>
-<main class="wrap">
-  <section class="hero">
-    <div class="copy">
-      <span class="eyebrow">준비 중</span>
-      <h1 data-app-name>탑 로드</h1>
-      <p class="desc" data-app-desc hidden></p>
-      <p class="notice"><b>준비 중인 페이지입니다.</b> 곧 이 주소에서 서비스를 열 예정이에요.</p>
-      <a class="btn" href="https://bmrgoodway.github.io/">BMR APPS 서비스 둘러보기</a>
+<canvas id="scene" aria-label="탑 로드 3D 게임 화면"></canvas>
+
+<!-- ── 인게임 HUD ───────────────────────────────────────────── -->
+<div id="hud" class="hidden" aria-live="polite">
+  <div class="hud-top">
+    <div class="pill stage">
+      <span class="stage-no">STAGE <b id="hud-stage">1</b></span>
+      <span class="stage-name" id="hud-stage-name">바람 협곡</span>
     </div>
-    <div class="art" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><i class="e"></i><i class="f"></i></div>
-  </section>
-</main>
-<footer class="foot">별무리 개발자들이 함께 만들고 나누는 공간 · <a href="https://bmrgoodway.github.io/">BMR APPS</a></footer>
+    <div class="pill base">
+      <span class="lbl">적 기지</span>
+      <span class="bar"><i id="hud-basebar"></i></span>
+      <span class="num" id="hud-enemy">0</span>
+    </div>
+    <div class="pill coin"><span aria-hidden="true">🪙</span><b id="hud-coins">0</b></div>
+  </div>
+  <div class="hud-btns">
+    <button id="btn-sound" class="icon-btn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+    <button id="btn-pause" class="icon-btn" type="button" aria-label="일시정지">⏸</button>
+  </div>
+
+  <div class="hud-army">
+    <span class="ico" aria-hidden="true">🛡️</span>
+    <b id="hud-army">0</b>
+    <span class="unit">아군</span>
+  </div>
+
+  <div class="hud-road">
+    <span class="flag start" aria-hidden="true"></span>
+    <span class="track"><i id="hud-progress"></i><em id="hud-marker" aria-hidden="true">🎯</em></span>
+    <span class="flag end" aria-hidden="true">🏰</span>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+</div>
+
+<!-- ── 시작 화면 ────────────────────────────────────────────── -->
+<div id="screen-start" class="screen">
+  <div class="panel start-panel">
+    <div class="panel-head">
+      <a class="bmr-mark" href="../" aria-label="BMR APPS">
+        <span class="m1">BMR</span><span class="m2">APPS</span>
+      </a>
+      <div class="coin-pill">🪙 <b id="menu-coins">0</b></div>
+    </div>
+
+    <div class="hero">
+      <span class="eyebrow">3D 군단 디펜스</span>
+      <h1>탑 로드</h1>
+      <p class="tagline">×2 먹고 따블로 가! 이제 네 차례 ⚡</p>
+      <p class="desc">게이트를 골라 통과하며 파란 군단을 불리고, 통나무를 부수고, 협곡 끝 적 기지를 무너뜨리세요.</p>
+    </div>
+
+    <div class="stage-row" id="stage-row" role="group" aria-label="스테이지 선택"></div>
+
+    <button id="btn-play" class="play-btn" type="button">
+      <span class="play-ico" aria-hidden="true">▶</span>
+      <span id="play-label">게임 시작</span>
+    </button>
+
+    <section class="upgrades">
+      <div class="upgrades-head">
+        <h2>업그레이드</h2>
+        <span class="hint">코인으로 대포를 강하게</span>
+      </div>
+      <div class="upgrade-list" id="upgrade-list"></div>
+    </section>
+
+    <div class="howto">
+      <span><b>드래그</b> 또는 <b>← →</b> 좌우 이동</span>
+      <span class="dot"></span>
+      <span>게이트 색을 보고 <b>파란 쪽</b>으로</span>
+    </div>
+
+    <footer class="panel-foot">
+      <span>별무리 개발자들이 함께 만들고 나누는 공간</span>
+      <a href="../">BMR APPS</a>
+    </footer>
+  </div>
+</div>
+
+<!-- ── 일시정지 ─────────────────────────────────────────────── -->
+<div id="screen-pause" class="screen hidden">
+  <div class="panel small">
+    <h2 class="panel-title">잠깐 쉬는 중</h2>
+    <p class="panel-sub">숨 고르고 다시 달려요.</p>
+    <div class="btn-col">
+      <button id="btn-resume" class="play-btn" type="button">계속하기</button>
+      <button id="btn-restart" class="ghost-btn" type="button">이 스테이지 다시</button>
+      <button id="btn-quit" class="ghost-btn" type="button">메뉴로</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 결과 ─────────────────────────────────────────────────── -->
+<div id="screen-result" class="screen hidden">
+  <div class="panel small">
+    <span class="result-badge" id="result-badge">승리!</span>
+    <h2 class="panel-title" id="result-title">협곡을 뚫었습니다</h2>
+    <p class="panel-sub" id="result-sub">파란 군단이 기지를 무너뜨렸어요.</p>
+    <div class="stats" id="result-stats"></div>
+    <div class="btn-col">
+      <button id="btn-next" class="play-btn" type="button">다음 스테이지</button>
+      <button id="btn-retry" class="ghost-btn" type="button">다시 도전</button>
+      <button id="btn-menu" class="ghost-btn" type="button">메뉴로</button>
+    </div>
+  </div>
+</div>
+
+<div id="rotate-hint" class="rotate-hint hidden">세로 화면에 맞춰 놓았어요. 휴대폰을 세워 주세요.</div>
+
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
