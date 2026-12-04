@@ -1,0 +1,12 @@
+{
+  "slug": "top-road",
+  "name": "탑 로드",
+  "schema": "top_road",
+  "db_role": "top_road_dev",
+  "bucket": "top-road",
+  "function": "top-road-fn",
+  "secret_prefix": "TOP_ROAD_",
+  "supabase_ref": "wjvqavianqceeyyxonfg",
+  "url": "https://bmrgoodway.github.io/top-road/",
+  "template": "bmr-app-templates v2"
+}
