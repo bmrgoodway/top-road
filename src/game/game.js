@@ -27,14 +27,14 @@ export class Game {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(46, 1, 0.5, 520);
     this.scene.background = new THREE.Color('#e6c9a3');
-    this.scene.fog = new THREE.Fog('#e6c9a3', 55, 235);
+    this.scene.fog = new THREE.Fog('#e6c9a3', 75, 270);
 
     const hemi = new THREE.HemisphereLight('#fff4dc', '#7a4c28', 1.9);
     this.scene.add(hemi);
     const dir = new THREE.DirectionalLight('#fff0cf', 2.3);
     dir.position.set(-38, 70, 25);
     this.scene.add(dir);
-    this.scene.add(new THREE.AmbientLight('#ffffff', 0.35));
+    this.scene.add(new THREE.AmbientLight('#ffffff', 0.45));
 
     this.pops = new Pops(this.scene);
     this.texts = new FloatTexts(this.scene);

@@ -154,7 +154,7 @@ export class Road {
     // 바위: 양쪽 벽에 낮은 폴리 바위를 흩뿌려 협곡 질감
     const rockGeo = new THREE.IcosahedronGeometry(1, 0);
     const rockMat = new THREE.MeshLambertMaterial({ vertexColors: false });
-    const count = 170;
+    const count = 150;
     const rocks = new THREE.InstancedMesh(rockGeo, rockMat, count);
     const dummy = new THREE.Object3D();
     const col = new THREE.Color();
@@ -163,7 +163,7 @@ export class Road {
     for (let i = 0; i < count; i++) {
       const s = rnd(0, this.length);
       const side = Math.random() < 0.5 ? -1 : 1;
-      const lat = side * rnd(this.half + 2.8, this.half + 8.6);
+      const lat = side * rnd(this.half + 2.4, this.half + 6.8);
       // 벽의 기울기를 따라 바위를 박아 넣어 떠 보이지 않게
       const t = (Math.abs(lat) - this.half - 2.2) / 7.3;
       const wallY = -1.4 + Math.max(0, Math.min(1, t)) * 13.9;
